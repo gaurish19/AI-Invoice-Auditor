@@ -1,0 +1,22 @@
+# Pinned minor version; never use the `latest` tag.
+FROM python:3.11-slim-bookworm
+
+WORKDIR /app
+
+# curl is required by the compose-level healthcheck.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Installed before copying source so code changes do not reinstall dependencies.
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY main.py models.py .
+
+RUN useradd --create-home --uid 1000 appuser && chown -R appuser:appuser /app
+USER appuser
+
+EXPOSE 8000
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

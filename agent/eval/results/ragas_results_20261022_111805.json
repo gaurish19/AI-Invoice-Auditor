@@ -1,0 +1,95 @@
+[
+  {
+    "user_input": "Why was invoice 75f2a2ce manual review with the outcome it received?",
+    "retrieved_contexts": [
+      "The invoice lacks essential information such as the invoice number and currency. There are no other discrepancies noted in the provided data. A manual review is recommended to address the missing fields.",
+      "OceanFreight Pvt Ltd\n3 Coastal Road, Mumbai, India\nDate: 1 June 2025\nPO: PO-1006\n------------------------------------------------\nItem Code | Description | Qty | Unit | Total\n------------------------------------------------\nSKU-501 | Container Transport | 5 | 8000 | 40000\n------------------------------------------------\nSubtotal: 40000\nTax (10%): 4000\nTotal: 44000\n------------------------------------------------"
+    ],
+    "response": "The context is insufficient to answer this question. \n\nThe provided information only contains details about a specific invoice from OceanFreight Pvt Ltd dated 1 June 2025 (PO-1006), which notes that a manual review is recommended due to missing essential fields (invoice number and currency). However, there is no reference to invoice \"75f2a2ce\" or any information about a manual review outcome for that invoice in the context provided.\n\nTo answer your question, I would need documentation or context specifically related to invoice 75f2a2ce and the results of its manual review.",
+    "reference": "The invoice lacks essential information such as the invoice number and currency. There are no other discrepancies noted in the provided data. A manual review is recommended to address the missing fields.",
+    "faithfulness": 0.9090909090909091,
+    "answer_relevancy": 0.0,
+    "context_precision": 0.9999999999,
+    "context_recall": 1.0
+  },
+  {
+    "user_input": "Why was invoice INV-1001 manual review with the outcome it received?",
+    "retrieved_contexts": [
+      "The invoice audit revealed a discrepancy in the unit price for SKU-002, with the invoice showing a price of $3.5 compared to the ERP value of $3.0, resulting in a 16.67% deviation. This medium severity issue warrants a manual review to ensure accuracy.",
+      "Global Logistics Ltd\n12 Harbor Street, London, UK\nInvoice No: INV-1001\nInvoice Date: 14 March 2025\nPO Reference: PO-1001\n----------------------------------------------------\nItem Code | Description | Qty | Unit | Total\n----------------------------------------------------\nSKU-001 | Pallet Wrapping Film | 50 | 12.00| 600.00\nSKU-002 | Industrial Gloves |120 | 3.50 | 420.00\nSKU-003 | Safety Helmets | 30 |15.00 | 450.00\n----------------------------------------------------\nSubtotal: $1470.00\nTax (10%): $147.00\nTotal: $1617.00\n----------------------------------------------------"
+    ],
+    "response": "Based on the provided context, invoice INV-1001 was flagged for manual review due to a **unit price discrepancy for SKU-002 (Industrial Gloves)**.\n\nSpecifically:\n- The invoice showed a unit price of **$3.50**\n- The ERP system showed a unit price of **$3.00**\n- This resulted in a **16.67% deviation**, classified as a **medium severity issue**\n\nThe manual review was warranted to ensure the accuracy of this pricing discrepancy.\n\nHowever, the context does not specify what the **outcome** of the manual review was, so I cannot tell you what conclusion or action resulted from that review.",
+    "reference": "The invoice audit revealed a discrepancy in the unit price for SKU-002, with the invoice showing a price of $3.5 compared to the ERP value of $3.0, resulting in a 16.67% deviation. This medium severity issue warrants a manual review to ensure accuracy.",
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.88644388856305,
+    "context_precision": 0.9999999999,
+    "context_recall": 1.0
+  },
+  {
+    "user_input": "Why was invoice FAC-2025-003 approve with the outcome it received?",
+    "retrieved_contexts": [
+      "After reviewing the invoice, no missing fields or discrepancies were found. Therefore, the recommendation is to approve the invoice.",
+      "Iberian Transport S.A.\nAv. del Puerto 89, Valencia, Spain\nInvoice No: FAC-2025-003\nDate: 10 April 2025\nOrder Reference: PO-1003\n---------------------------------------------\nCode | Description | Quantity | Price | Total\n---------------------------------------------\nSKU-201| Cardboard boxes | 100 | 2.50\u20ac | 250.00\u20ac\nSKU-202| Adhesive labels | 300 | 0.30\u20ac | 90.00\u20ac\n---------------------------------------------\nSubtotal: 340.00\u20ac\nVAT (10%): 34.00\u20ac\nTotal: 374.00\u20ac\n---------------------------------------------"
+    ],
+    "response": "According to the provided context, invoice FAC-2025-003 was approved because **no missing fields or discrepancies were found** after review. The recommendation to approve was based on this complete and accurate invoice documentation.",
+    "reference": "After reviewing the invoice, no missing fields or discrepancies were found. Therefore, the recommendation is to approve the invoice.",
+    "faithfulness": 0.5,
+    "answer_relevancy": 0.9363316241220611,
+    "context_precision": 0.9999999999,
+    "context_recall": 1.0
+  },
+  {
+    "user_input": "Why was invoice INV-1002 manual review with the outcome it received?",
+    "retrieved_contexts": [
+      "The invoice audit reveals a discrepancy involving an \"unknown_sku:Container Seals\" item, where the invoice lists \"Container Seals\" but no corresponding SKU is found in the ERP system. A manual review is recommended to address this medium severity issue.",
+      "BlueOcean Transport Co.\n45 Seaport Avenue, New York, USA\nInvoice No: INV-1002\nDate: 20 April 2025\nPO No: PO-1002\nDescription: Container Seals\nQuantity: 200 units\nUnit Price: $1.25\nSubtotal: $250.00\nTax (10%): $25.00\nTotal Amount Due: $275.00"
+    ],
+    "response": "Based on the provided context, invoice INV-1002 was flagged for manual review because of a **medium severity discrepancy**: the invoice lists \"Container Seals\" as an item, but no corresponding SKU (Stock Keeping Unit) is found in the ERP system.\n\nHowever, the context does not specify what outcome the manual review actually received. I can only confirm that a manual review was recommended to address this SKU matching issue, but the result or conclusion of that review is not included in the provided information.",
+    "reference": "The invoice audit reveals a discrepancy involving an \"unknown_sku:Container Seals\" item, where the invoice lists \"Container Seals\" but no corresponding SKU is found in the ERP system. A manual review is recommended to address this medium severity issue.",
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.0,
+    "context_precision": 0.9999999999,
+    "context_recall": 1.0
+  },
+  {
+    "user_input": "Why was invoice INV-1005 approve with the outcome it received?",
+    "retrieved_contexts": [
+      "The invoice has been thoroughly reviewed with no missing fields or discrepancies identified. Based on the audit, it is recommended to approve the invoice.",
+      "SwiftMove Couriers\n\n77 Express Lane, Chicago, USA\n\nInvoice: INV-1005\nDate: 25-May-2025\n\nPO: PO-1005\n\nItem Qty Unit Total\nFuel Surcharge 1 120 120\n\nExpress Boxes 25 4.5 112.5\n\nSubtotal 232.5\nTax 23.25\n\nTotal 255.75"
+    ],
+    "response": "Based on the provided context, invoice INV-1005 was approved because **the invoice has been thoroughly reviewed with no missing fields or discrepancies identified**. The audit recommendation was to approve the invoice based on this clean review.",
+    "reference": "The invoice has been thoroughly reviewed with no missing fields or discrepancies identified. Based on the audit, it is recommended to approve the invoice.",
+    "faithfulness": 0.8571428571428571,
+    "answer_relevancy": 0.9482429417186408,
+    "context_precision": 0.9999999999,
+    "context_recall": 1.0
+  },
+  {
+    "user_input": "Why was invoice RE-2025-004 approve with the outcome it received?",
+    "retrieved_contexts": [
+      "There are no missing fields or discrepancies found in the invoice, and it is recommended for approval based on the provided data.",
+      "HafenLogistik GmbH\nAm Kai 55, Hamburg, Deutschland\nInvoice Number: RE-2025-004\nInvoice Date: 02.05.2025\nPurchase Order Number: PO-1004\n-------------------------------------------------\nItem Code | Description | Quantity | Price | Total\n-------------------------------------------------\nSKU-301 | Transport Crates | 40 | 25.00\u20ac| 1000.00\u20ac\nSKU-302 | Safety Vests | 60 | 10.00\u20ac| 600.00\u20ac\n-------------------------------------------------\nSubtotal: 1600.00\u20ac\nVAT (10%): 160.00\u20ac\nTotal Amount: 1760.00\u20ac\n-------------------------------------------------"
+    ],
+    "response": "Based on the provided context, invoice RE-2025-004 was recommended for approval because **there are no missing fields or discrepancies found in the invoice**.\n\nThe context indicates that the invoice met the standard requirements for approval, with all necessary information present and accurate according to the provided data.",
+    "reference": "There are no missing fields or discrepancies found in the invoice, and it is recommended for approval based on the provided data.",
+    "faithfulness": 0.8333333333333334,
+    "answer_relevancy": 0.9021230950203615,
+    "context_precision": 0.9999999999,
+    "context_recall": 1.0
+  },
+  {
+    "user_input": "Why was invoice C24TAA0XXX3406 reject with the outcome it received?",
+    "retrieved_contexts": [
+      "The audit identified two significant issues: the tax calculation on the invoice shows a substantial deviation of 95.08% compared to the ERP system, and the purchase order number is missing. Due to these high-severity discrepancies, the recommendation is to reject the invoice.",
+      "BLUE LOGISTIC VIETNAM\nNO 89--98 HAM MG STREET\nNGUYEN THAI BINH , DISTRICT 3\nHO CHI MINH CITY\nVIETNAM\nTEL:0084-8-4329XXX67 FAX:0084-8-4329XXX7\nPayment_Info DEBIT NOTE COPY\nBill of Lading: SGN24XXX25\nVNEX2134XXX\nCustomer: 00015XXX42/001\nyour Ref:: NAXXX\nDate: 03-Dec-2024 Payment Ref/Local inv no : C24TAA0XXX3406\nPayable to : Invoice To\nINFOSYS VIETNAM INFOSYS VIETNAM\ns6 83 examu ham nagi s6 83 examu ham nagi\nquhan quhan\nTEL:0084-8-87865457 FAX0084-8--897767232: TEL:0084-8-8786XXX7 FAX0084-8--8977XXX2:\nVAT NO.:03042XXX43\nContract_Info\nInvoiced By:XXXX\nVoyage: 1TUB2XXXA Vessel: ROOSEVELT Call Date: 28 NOV 2024\nPlace of Receipt: HO CHI MINH CITY Discharge Port: RIO DE JANEIRO\nLoad Port: VUNG TAU Place of Delivery: -\nCommodity Code Description Package Qty",
+      "VND 6,280,000.00\n1USD= 25,499.00000VND\nUSD 5014.00\nTotal Excluding tax134,131,986.00\nVAT applied as indicated on charges\nF1 C Freight tax 6,280,000.00 @5.26% 330526 VND 12.89 USD Total VAT 5.26 330,526.00\nTotal VAT 330,526.00\nTotal Including Tax 134,462,512.00",
+      "Place of Receipt: HO CHI MINH CITY Discharge Port: RIO DE JANEIRO\nLoad Port: VUNG TAU Place of Delivery: -\nCommodity Code Description Package Qty\n030XXX Frozen fillets of catfish (Pan 40RH 1\nContainer Number(s): TCLUXXXX377\nSize/Type Charge Description Tax Based on Rate Currency Amount Amount in VND\nC Ocean freight charge, including surcharges 1 USD 5000 127,495,000.00\n40RH C Loading fee at loading place F1 1UNI 6,050,000.00 VND 6,050,000.00 6,050,000.00\n40RH C Vessel and port security fee 1UNI 14.00 USD 14.00 356,986.00\n40RH C Documentation fee F1 1UNI 230,000.00 VND 230,000.00 230,000.00\nRate of Exchange Currency Change Totals\nVND 6,280,000.00\n1USD= 25,499.00000VND\nUSD 5014.00\nTotal Excluding tax134,131,986.00\nVAT applied as indicated on charges"
+    ],
+    "response": "Based on the context provided, invoice C24TAA0XXX3406 was rejected due to two significant high-severity discrepancies:\n\n1. **Tax Calculation Deviation**: The tax calculation on the invoice shows a substantial deviation of 95.08% compared to the ERP system.\n\n2. **Missing Purchase Order Number**: The purchase order number is missing from the invoice.\n\nDue to these discrepancies, the audit recommendation was to reject the invoice.",
+    "reference": "The audit identified two significant issues: the tax calculation on the invoice shows a substantial deviation of 95.08% compared to the ERP system, and the purchase order number is missing. Due to these high-severity discrepancies, the recommendation is to reject the invoice.",
+    "faithfulness": 0.7142857142857143,
+    "answer_relevancy": 0.9657649625066481,
+    "context_precision": 0.9999999999,
+    "context_recall": 1.0
+  }
+]
