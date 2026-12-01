@@ -14,24 +14,13 @@ logger = get_logger(__name__)
 REPORTS_DIR = Path(os.environ.get("REPORTS_DIR", "/app/data/reports"))
 
 def _recommend(discrepancies: list, missing_fields: list, translation_confidence, rules: dict) -> str:
-    policies = rules.get("validation_policies", {})
     if any(d["severity"] == "high" for d in discrepancies):
         return "reject"
-
-    if missing_fields:
-        missing_action = policies.get("missing_field_action", "flag")
-        if missing_action == "reject":
-            return "reject"
-        if missing_action == "manual_review":
-            return "manual review"
-
-    if any(d["severity"] == "medium" for d in discrepancies):
-        total_action = policies.get("total_mismatch_action", "manual_review")
-        if total_action == "reject":
-            return "reject"
+    # Policy: missing_field_action = flag (not an automatic reject on its own).
+    if missing_fields or any(d["severity"] == "medium" for d in discrepancies):
         return "manual review"
 
-    threshold = policies.get("auto_approve_confidence_threshold", 0.95)
+    threshold = rules["validation_policies"]["auto_approve_confidence_threshold"]
     if translation_confidence is not None and translation_confidence < threshold:
         return "manual review"
     return "approve"

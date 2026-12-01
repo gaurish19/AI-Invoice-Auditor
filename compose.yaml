@@ -75,6 +75,7 @@ services:
       context: ./agent
     image: agent:1.0
     restart: unless-stopped
+    user: "0:0"
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
@@ -102,7 +103,7 @@ services:
       - ./data/processed:/app/data/processed
       - ./data/reports:/app/data/reports
       - ./configs:/app/configs:ro
-      - ./agent/eval/results:/app/eval/results
+      - ./agent/rag/eval/results:/app/rag/eval/results
     depends_on:
       postgres:
         condition: service_healthy
@@ -133,6 +134,7 @@ services:
       AGENT_HOST: agent
       AGENT_PORT: 8000
       REPORTS_DIR: /app/data/reports
+      INCOMING_DIR: /app/data/incoming
       RAGAS_RESULTS_DIR: /app/eval_results
     ports:
       - "8501:8501"
@@ -140,9 +142,13 @@ services:
       # Read-only: the agent (nodes/reporter.py) is the sole writer of
       # {invoice_id}.json/.html; the UI only needs to display them.
       - ./data/reports:/app/data/reports:ro
-      # Read-only: agent/eval/run_ragas_eval.py is the sole writer of these
+      # Read-write: the Invoices tab upload drops new files here for the agent to pick up.
+      - ./data/incoming:/app/data/incoming
+      # Read-only: the agent archives handled invoices here; the Review tab previews them.
+      - ./data/processed:/app/data/processed:ro
+      # Read-only: the RAGAS evaluation script is the sole writer of these
       # offline RAGAS benchmark results; the UI only displays them.
-      - ./agent/eval/results:/app/eval_results:ro
+      - ./agent/rag/eval/results:/app/eval_results:ro
     depends_on:
       postgres:
         condition: service_healthy

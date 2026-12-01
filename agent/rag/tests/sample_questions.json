@@ -1,0 +1,92 @@
+[
+  {
+    "category": "structured",
+    "question": "What is the total amount of invoice INV-1002?",
+    "invoice_id": null,
+    "expected_mode": "sql"
+  },
+  {
+    "category": "structured",
+    "question": "What is the vendor name and currency for invoice INV-1002?",
+    "invoice_id": null,
+    "expected_mode": "sql"
+  },
+  {
+    "category": "structured",
+    "question": "What is the invoice date and status of INV-1005?",
+    "invoice_id": null,
+    "expected_mode": "sql"
+  },
+  {
+    "category": "structured",
+    "question": "What recommendation was given for invoice C24TAA0XXX3406?",
+    "invoice_id": "f8e2dec6-ba6e-45f6-82c8-fee89796abbc",
+    "expected_mode": "sql"
+  },
+  {
+    "category": "structured",
+    "question": "Give all line items for invoice C24TAA0XXX3406.",
+    "invoice_id": "f8e2dec6-ba6e-45f6-82c8-fee89796abbc",
+    "expected_mode": "sql"
+  },
+  {
+    "category": "unstructured",
+    "question": "Why is invoice C24TAA0XXX3406 put in manual review?",
+    "invoice_id": "f8e2dec6-ba6e-45f6-82c8-fee89796abbc",
+    "expected_mode": "sql"
+  },
+  {
+    "category": "unstructured",
+    "question": "Explain in simple terms why INV-1002 was approved.",
+    "invoice_id": null,
+    "expected_mode": "sql"
+  },
+  {
+    "category": "unstructured",
+    "question": "Which discrepancies are present for this invoice and how severe are they?",
+    "invoice_id": "f8e2dec6-ba6e-45f6-82c8-fee89796abbc",
+    "expected_mode": "sql"
+  },
+  {
+    "category": "unstructured",
+    "question": "Was C24TAA0XXX3406 automatically approved after revalidation?",
+    "invoice_id": "f8e2dec6-ba6e-45f6-82c8-fee89796abbc",
+    "expected_mode": "sql"
+  },
+  {
+    "category": "unstructured",
+    "question": "Give me a full summary of invoice C24TAA0XXX3406, including its vendor, PO, tax, total, and line items.",
+    "invoice_id": "f8e2dec6-ba6e-45f6-82c8-fee89796abbc",
+    "expected_mode": "sql"
+  },
+  {
+    "category": "unstructured",
+    "question": "Why was the audit recommendation changed during revalidation?",
+    "invoice_id": null,
+    "expected_mode": "rag"
+  },
+  {
+    "category": "irrelevant",
+    "question": "What is the weather today?",
+    "invoice_id": null,
+    "expected_mode": "rag"
+  },
+  {
+    "category": "irrelevant",
+    "question": "Tell me a joke about football.",
+    "invoice_id": null,
+    "expected_mode": "rag"
+  },
+  {
+    "category": "irrelevant",
+    "question": "What is the capital of France?",
+    "invoice_id": null,
+    "expected_mode": "rag"
+  },
+  {
+    "category": "irrelevant",
+    "question": "Write Python code for a sorting algorithm.",
+    "invoice_id": null,
+    "expected_mode": "rag"
+  }
+]

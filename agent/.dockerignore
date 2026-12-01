@@ -5,7 +5,6 @@ __pycache__/
 .venv/
 venv/
 *.md
-# Generated RAGAS run output (agent/eval/run_ragas_eval.py) - runtime data,
-# now bind-mounted via compose.yaml, not something the image build needs.
-eval/results/*.csv
-eval/results/*.json
+# Generated RAGAS run output (agent/rag/eval/run_ragas_eval.py) - runtime data,
+rag/eval/results/*.csv
+rag/eval/results/*.json

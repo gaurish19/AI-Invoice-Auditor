@@ -1,3 +1,4 @@
+
 CREATE TABLE erp.vendors (
     vendor_id VARCHAR(64) PRIMARY KEY,
     vendor_name VARCHAR(255) NOT NULL,
@@ -31,7 +32,7 @@ CREATE TABLE erp.sku_master (
 INSERT INTO erp.vendors (vendor_id, vendor_name, country, default_currency) VALUES
     ('VEND-001', 'Global Logistics Ltd', 'UK', 'USD'),
     ('VEND-002', 'BlueOcean Transport Co.', 'USA', 'USD'),
-    ('VEND-003', 'Transporte Ibérico S.A.', 'Spain', 'EUR'),
+    ('VEND-003', 'Iberian Transport S.A.', 'Spain', 'EUR'),
     ('VEND-004', 'HafenLogistik GmbH', 'Germany', 'EUR'),
     ('VEND-005', 'SwiftMove Couriers', 'USA', 'USD'),
     ('VEND-006', 'OceanFreight Pvt Ltd', 'India', 'INR');

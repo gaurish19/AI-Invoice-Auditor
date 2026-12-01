@@ -1,7 +1,7 @@
 from langgraph.graph import END, StateGraph
 
 from nodes.extractor import extract_node, parse_fields_node
-from nodes.indexer import indexing_node
+from rag.indexer import indexing_node
 from nodes.monitor import monitor_node, route_duplicate
 from nodes.reporter import reporting_node
 from nodes.translator import translate_node

@@ -1,91 +1,125 @@
-# =============================================================
-# AI Invoice Auditor – Validation Rules Configuration
-# =============================================================
-# This file defines the business and data validation rules
-# applied by the Invoice Data Validation Agent and Business Validation Agent.
-# =============================================================
+# Validation rules for the Invoice Data Validation and Business Validation agents.
 
-# -------------------------------------------------------------
-# 1. General Invoice Requirements
-# -------------------------------------------------------------
+# Field names stay aligned with our internal schema (invoice_number, vendor_name,
+
+# quantity, line_total, etc.) rather than an externally supplied naming scheme,
+
+# since those names are shared across extractor.py, validator.py, reporter.py,
+
+# the audit.* Postgres schema, mock-erp, and streamlit-ui.
+
+
+ 
+
 required_fields:
-  header:
-    - invoice_number
-    - invoice_date
-    - vendor_name
-    - currency
-    - total_amount
-  line_item:
-    - item_code
-    - description
-    - quantity
-    - unit_price
-    - line_total
 
-# -------------------------------------------------------------
-# 2. Field Data Type Rules
-# -------------------------------------------------------------
+  - invoice_number
+
+  - vendor_name
+
+  - invoice_date
+
+  - currency
+
+  - total_amount
+
+
+ 
+
 data_types:
-  invoice_number: str
-  invoice_date: date
-  vendor_name: str
-  currency: str
-  total_amount: float
-  quantity: float
-  unit_price: float
-  line_total: float
 
-# -------------------------------------------------------------
-# 3. Business Validation Thresholds
-# -------------------------------------------------------------
+  header:
+
+    invoice_number: str
+
+    invoice_date: date
+
+    vendor_name: str
+
+    currency: str
+
+    total_amount: float
+
+  line_item:
+
+    item_code: str
+
+    description: str
+
+    quantity: float
+
+    unit_price: float
+
+    line_total: float
+
+
+ 
+
 tolerances:
-  # Maximum allowed deviation when comparing invoice vs ERP
-  price_difference_percent: 5       # ±5% tolerance in unit price
-  quantity_difference_percent: 0    # Quantity must match exactly
-  tax_difference_percent: 2         # ±2% tolerance for tax amounts
 
-# -------------------------------------------------------------
-# 4. Currency Validation Rules
-# -------------------------------------------------------------
+  total_amount_pct: 0.01   # line items vs stated total, arithmetic check
+
+  tax_pct: 0.02            # line items + tax vs stated total, tax arithmetic check
+
+  unit_price_pct: 0.05     # invoice unit price vs matching ERP purchase order line
+
+  quantity_pct: 0.0        # invoice quantity vs matching ERP purchase order line (0 = exact match)
+
+
+ 
+
 accepted_currencies:
+
   - USD
+
   - EUR
+
   - INR
+
   - GBP
 
-# Define fallback mapping for currency symbols → ISO codes
+
+ 
+
 currency_symbol_map:
-  "$": "USD"
-  "€": "EUR"
-  "₹": "INR"
-  "£": "GBP"
 
-# -------------------------------------------------------------
-# 5. Validation Policies
-# -------------------------------------------------------------
+  "$": USD
+
+  "€": EUR
+
+  "₹": INR
+
+  "£": GBP
+
+
+ 
+
 validation_policies:
-  # Missing mandatory field handling
-  missing_field_action: "flag"
-  # If totals mismatch beyond tolerance
-  total_mismatch_action: "manual_review"
-  # For currency not in accepted list
-  invalid_currency_action: "reject"
-  # Auto-approval threshold (if no discrepancy & translation confidence ≥ 0.95)
-  auto_approve_confidence_threshold: 0.95
 
-# -------------------------------------------------------------
-# 6. Reporting Parameters
-# -------------------------------------------------------------
+  missing_field_action: flag            # record in missing_fields; does not by itself force reject
+
+  total_mismatch_action: manual_review  # arithmetic/tax mismatch beyond tolerance
+
+  invalid_currency_action: reject       # currency not in accepted_currencies
+
+  auto_approve_confidence_threshold: 0.95  # below this, a clean invoice still goes to manual review
+
+
+ 
+
 reporting:
-  include_translation_confidence: true
-  include_discrepancy_summary: true
-  report_format: "HTML"
-  output_dir: "./outputs/reports"
 
-# -------------------------------------------------------------
-# 7. Logging and Audit Settings
-# -------------------------------------------------------------
+  include_translation_confidence: true
+
+  include_discrepancy_summary: true
+
+  report_format: both
+
 logging:
+
   enable_audit_log: true
-  log_file: "./logs/invoice_auditor.log"
-  log_level: "INFO"
+
+  log_level: INFO
+
+
+ 

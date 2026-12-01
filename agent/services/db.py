@@ -5,7 +5,7 @@ from datetime import date
 from decimal import Decimal
 
 
-from sqlalchemy import create_engine, select, delete
+from sqlalchemy import create_engine, select, delete, or_, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import sessionmaker
 
@@ -104,18 +104,6 @@ def checksum_exists(checksum: str) -> bool:
     with SessionLocal() as session:
         result = session.execute(
             select(InvoiceAudit.invoice_id).where(InvoiceAudit.file_checksum == checksum)
-        ).first()
-        return result is not None
-
-
-def checksum_is_failed(checksum: str) -> bool:
-    """Return True when a checksum belongs to a previous runtime failure."""
-    with SessionLocal() as session:
-        result = session.execute(
-            select(InvoiceAudit.invoice_id).where(
-                InvoiceAudit.file_checksum == checksum,
-                InvoiceAudit.validation_status == "failed",
-            )
         ).first()
         return result is not None
 
@@ -264,6 +252,16 @@ def insert_failed_invoice(file_path: str, checksum: str, error: str) -> None:
         session.commit()
 
 
+def update_invoice_file_path(invoice_id: str, file_path: str) -> None:
+    """Points the audit record at the file's new location after it is archived
+    out of the incoming folder."""
+    with SessionLocal() as session:
+        session.execute(
+            update(InvoiceAudit).where(InvoiceAudit.invoice_id == invoice_id).values(file_path=file_path)
+        )
+        session.commit()
+
+
 def get_invoice_by_number(invoice_number: str) -> dict | None:
     with SessionLocal() as session:
         obj = session.execute(
@@ -272,13 +270,38 @@ def get_invoice_by_number(invoice_number: str) -> dict | None:
         return _row_to_dict(obj) if obj else None
 
 
-def get_latest_invoice(invoice_id: str | None = None) -> dict | None:
+def get_invoice_by_id(invoice_id: str) -> dict | None:
     with SessionLocal() as session:
-        stmt = select(InvoiceAudit).order_by(InvoiceAudit.processed_at.desc())
-        if invoice_id:
-            stmt = stmt.where(InvoiceAudit.invoice_id == invoice_id)
-        obj = session.execute(stmt.limit(1)).scalar_one_or_none()
+        obj = session.get(InvoiceAudit, invoice_id)
         return _row_to_dict(obj) if obj else None
+
+
+def find_invoices(term: str) -> list[dict]:
+    """Case-insensitive lookup by invoice #, vendor, PO #, file name, or extracted text
+    (so e.g. a country name in the invoice text still resolves). Newest first."""
+    pattern = f"%{term}%"
+    with SessionLocal() as session:
+        objs = session.execute(
+            select(InvoiceAudit)
+            .where(or_(
+                InvoiceAudit.invoice_number.ilike(pattern),
+                InvoiceAudit.vendor_name.ilike(pattern),
+                InvoiceAudit.po_number.ilike(pattern),
+                InvoiceAudit.file_path.ilike(pattern),
+                InvoiceAudit.raw_extracted_text.ilike(pattern),
+                InvoiceAudit.translated_text.ilike(pattern),
+            ))
+            .order_by(InvoiceAudit.processed_at.desc())
+        ).scalars().all()
+        return [_row_to_dict(o) for o in objs]
+
+
+def list_recent_invoices(limit: int = 5) -> list[dict]:
+    with SessionLocal() as session:
+        objs = session.execute(
+            select(InvoiceAudit).order_by(InvoiceAudit.processed_at.desc()).limit(limit)
+        ).scalars().all()
+        return [_row_to_dict(o) for o in objs]
 
 
 def load_state_for_revalidation(invoice_id: str) -> dict:
@@ -332,25 +355,3 @@ def load_state_for_revalidation(invoice_id: str) -> dict:
         "recommendation": invoice["recommendation"],
         "report_summary": None,
     }
-
-
-def list_processed_invoices(invoice_id: str | None = None) -> list[dict]:
-    with SessionLocal() as session:
-        stmt = select(InvoiceAudit).order_by(InvoiceAudit.processed_at.desc())
-        if invoice_id:
-            stmt = stmt.where(InvoiceAudit.invoice_id == invoice_id)
-        rows = session.execute(stmt).scalars().all()
-        return [_row_to_dict(row) for row in rows]
-
-
-def list_auto_approved_invoices(invoice_id: str | None = None) -> list[dict]:
-    with SessionLocal() as session:
-        stmt = (
-            select(InvoiceAudit)
-            .where(InvoiceAudit.recommendation == "approve")
-            .order_by(InvoiceAudit.processed_at.desc())
-        )
-        if invoice_id:
-            stmt = stmt.where(InvoiceAudit.invoice_id == invoice_id)
-        rows = session.execute(stmt).scalars().all()
-        return [_row_to_dict(row) for row in rows]

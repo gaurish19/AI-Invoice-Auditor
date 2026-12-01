@@ -86,22 +86,7 @@ def data_validation_node(state: State) -> dict:
 
  
 
-    header_required = rules.get("required_fields", {}).get("header", [])
-
-    line_required = rules.get("required_fields", {}).get("line_item", [])
-
-    missing_fields = [f for f in header_required if not fields.get(f)]
-
-    for item_index, item in enumerate(line_items, start=1):
-
-        for field_name in line_required:
-
-            if _line_item_value(item, field_name) is None:
-
-                missing_fields.append(f"line_item_{item_index}.{field_name}")
-
-
- 
+    missing_fields = [f for f in rules["required_fields"] if not fields.get(f)]
 
     discrepancies = list(state.get("discrepancies") or [])
 
@@ -143,11 +128,7 @@ def data_validation_node(state: State) -> dict:
 
         tax_inclusive_deviation = abs(line_sum * 1.10 - total_amount) / total_amount
 
-        total_tolerance = _tolerance_fraction(rules, "tax_difference_percent")
-
-        if deviation > total_tolerance and tax_inclusive_deviation > total_tolerance:
-
-            mismatch_action = rules.get("validation_policies", {}).get("total_mismatch_action", "manual_review")
+        if deviation > rules["tolerances"]["total_amount_pct"] and tax_inclusive_deviation > rules["tolerances"]["tax_pct"]:
 
             discrepancies.append(
 
@@ -161,7 +142,7 @@ def data_validation_node(state: State) -> dict:
 
                     "deviation_pct": round(deviation, 4),
 
-                    "severity": _policy_severity(mismatch_action),
+                    "severity": "medium",
 
                 }
 
@@ -183,7 +164,7 @@ def data_validation_node(state: State) -> dict:
 
  
 
-        if tax_deviation > _tolerance_fraction(rules, "tax_difference_percent"):
+        if tax_deviation > rules["tolerances"]["tax_pct"]:
 
             discrepancies.append(
 
@@ -197,7 +178,7 @@ def data_validation_node(state: State) -> dict:
 
                     "deviation_pct": round(tax_deviation, 4),
 
-                    "severity": _policy_severity(rules.get("validation_policies", {}).get("total_mismatch_action", "manual_review")),
+                    "severity": "medium",
 
                 }
 
@@ -280,6 +261,9 @@ def business_validation_node(state: State) -> dict:
 
  
 
+    # A missing PO number should be reviewed, not automatically rejected.
+    po_severity = "medium" if po_number is None else "high"
+
     if po is None:
 
         discrepancies.append(
@@ -294,7 +278,7 @@ def business_validation_node(state: State) -> dict:
 
                 "deviation_pct": None,
 
-                "severity": "high",
+                "severity": po_severity,
 
             }
 
@@ -365,88 +349,98 @@ def business_validation_node(state: State) -> dict:
 
     po_lines_by_sku = {li["sku_code"]: li for li in po["line_items"]}
 
-    price_tolerance = _tolerance_fraction(rules, "price_difference_percent")
-
-    quantity_tolerance = _tolerance_fraction(rules, "quantity_difference_percent")
+    tolerance = rules["tolerances"]["unit_price_pct"]
 
     for item in line_items:
 
-        sku_code = item.get("item_code")
-
-        po_line = po_lines_by_sku.get(sku_code)
+        po_line = po_lines_by_sku.get(item.get("item_code"))
 
         if po_line is None:
 
-            sku = erp_client.get_sku(sku_code)
+            sku = erp_client.get_sku(item.get("item_code"))
 
-            discrepancies.append({
+            if sku is None:
 
-                "field_name": f"unknown_sku:{sku_code}" if sku is None else f"sku_not_on_po:{sku_code}",
+                discrepancies.append(
 
-                "invoice_value": sku_code,
+                    {
 
-                "erp_value": None,
+                        "field_name": f"unknown_sku:{item.get('item_code')}",
 
-                "deviation_pct": None,
+                        "invoice_value": item.get("item_code"),
 
-                "severity": "high" if sku is None else "medium",
+                        "erp_value": None,
 
-            })
+                        "deviation_pct": None,
+
+                        "severity": "medium",
+
+                    }
+
+                )
 
             continue
 
 
  
 
-        invoice_qty = float(item.get("quantity", 0))
+        qty_dev = _pct_diff(item["quantity"], float(po_line["quantity"]))
 
-        po_qty = float(po_line["quantity"])
+        if qty_dev > rules["tolerances"]["quantity_pct"]:
 
-        qty_dev = _pct_diff(invoice_qty, po_qty)
+            discrepancies.append(
 
-        if qty_dev > quantity_tolerance:
+                {
 
-            discrepancies.append({
+                    "field_name": f"quantity:{item['item_code']}",
 
-                "field_name": f"quantity:{sku_code}",
+                    "invoice_value": str(item["quantity"]),
 
-                "invoice_value": str(invoice_qty),
+                    "erp_value": str(po_line["quantity"]),
 
-                "erp_value": str(po_qty),
+                    "deviation_pct": round(qty_dev, 4),
 
-                "deviation_pct": round(qty_dev, 4),
+                    "severity": "medium",
 
-                "severity": "medium",
+                }
 
-            })
+            )
+
+
+ 
+
+        price_dev = _pct_diff(item["unit_price"], float(po_line["unit_price"]))
+
+        if price_dev > tolerance:
+
+            discrepancies.append(
+
+                {
+
+                    "field_name": f"unit_price:{item['item_code']}",
+
+                    "invoice_value": str(item["unit_price"]),
+
+                    "erp_value": str(po_line["unit_price"]),
+
+                    "deviation_pct": round(price_dev, 4),
+
+                    "severity": "medium",
+
+                }
+
+            )
 
 
  
 
-        invoice_price = float(item.get("unit_price", 0))
+    # start: ERP-grounded tax check using erp.sku_master.gst_rate (already fetched via
 
-        po_price = float(po_line["unit_price"])
+    # /sku, previously unused for anything but existence). More accurate than the
 
-        price_dev = _pct_diff(invoice_price, po_price)
+    # blanket internal tax_calculation check since it uses each item's real GST rate
 
-        if price_dev > price_tolerance:
-
-            discrepancies.append({
-
-                "field_name": f"unit_price:{sku_code}",
-
-                "invoice_value": str(invoice_price),
-
-                "erp_value": str(po_price),
-
-                "deviation_pct": round(price_dev, 4),
-
-                "severity": "medium",
-
-            })
-
-
- 
+    # instead of assuming every line item contributes to a single taxable base.
 
     tax_amount = fields.get("tax_amount")
 
@@ -466,57 +460,50 @@ def business_validation_node(state: State) -> dict:
 
                 break
 
-            expected_tax += float(item.get("line_total", 0)) * (float(sku["gst_rate"]) / 100.0)
+            expected_tax += item["line_total"] * (float(sku["gst_rate"]) / 100)
 
 
  
 
         if all_rates_known:
 
-            tax_dev = _pct_diff(float(tax_amount), expected_tax)
+            tax_dev = _pct_diff(tax_amount, expected_tax)
 
-            if tax_dev > _tolerance_fraction(rules, "tax_difference_percent"):
+            if tax_dev > rules["tolerances"]["tax_pct"]:
 
-                discrepancies.append({
+                discrepancies.append(
 
-                    "field_name": "tax_calculation_erp",
+                    {
 
-                    "invoice_value": str(tax_amount),
+                        "field_name": "tax_calculation_erp",
 
-                    "erp_value": str(round(expected_tax, 2)),
+                        "invoice_value": str(tax_amount),
 
-                    "deviation_pct": round(tax_dev, 4),
+                        "erp_value": str(round(expected_tax, 2)),
 
-                    "severity": "medium",
+                        "deviation_pct": round(tax_dev, 4),
 
-                })
+                        "severity": "medium",
+
+                    }
+
+                )
 
             else:
 
+                # ERP-grounded evidence says the tax is actually correct -- drop the
+
+                # earlier blanket internal tax_calculation flag so a valid invoice
+
+                # isn't held back by a false positive from that cruder check.
+
                 discrepancies[:] = [d for d in discrepancies if d.get("field_name") != "tax_calculation"]
+
+    # end
 
 
  
 
-    logger.info("Business validation: %d discrepancy(ies)", len(discrepancies))
+    logger.info("Business validation: %d discrepancy(ies) total", len(discrepancies))
 
     return {"discrepancies": discrepancies}
-
-
-def _line_item_value(item: dict, field_name: str):
-
-    aliases = {"qty": "quantity", "total": "line_total"}
-
-    return item.get(aliases.get(field_name, field_name))
-
-
-
-def _tolerance_fraction(rules: dict, rule_name: str) -> float:
-
-    return float(rules.get("tolerances", {}).get(rule_name, 0)) / 100.0
-
-
-
-def _policy_severity(action: str) -> str:
-
-    return {"reject": "high", "manual_review": "medium", "flag": "low"}.get(action, "medium")

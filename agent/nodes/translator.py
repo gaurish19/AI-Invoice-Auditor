@@ -1,4 +1,4 @@
-from services import cache
+from rag.cache import get_cached_translation, set_cached_translation
 import config as persona
 from llm import rag_llm
 from logging_setup import get_logger
@@ -8,7 +8,7 @@ logger = get_logger(__name__)
 
 def translate_node(state: State) -> dict:
     text = state["raw_extracted_text"] or ""
-    cached = cache.get_cached_translation(text)
+    cached = get_cached_translation(text)
     if cached:
         logger.info("Translation cache hit (language=%s)", cached["language"])
         return {
@@ -31,7 +31,7 @@ def translate_node(state: State) -> dict:
     confidence = float(content.split("CONFIDENCE:")[1].split("\n")[0].strip())
     translation = content.split("TRANSLATION:")[1].strip()
 
-    cache.set_cached_translation(text, language, translation, confidence)
+    set_cached_translation(text, language, translation, confidence)
     logger.info("Translated from %s (confidence=%.2f)", language, confidence)
 
-    return {"source_language": language, "translated_text": translation, "translation_confidence": confidence} 
+    return {"source_language": language, "translated_text": translation, "translation_confidence": confidence}

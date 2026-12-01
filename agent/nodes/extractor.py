@@ -33,7 +33,7 @@ import json
 
 from llm import llm
 
-from services import cache
+from rag.cache import cached_llm_invoke
 
 
 
@@ -144,7 +144,7 @@ def extract_docx_text(file_path: str) -> tuple[str, str]:
 
  
 
-def extract_image_text(file_path: str) -> tuple[str, str]:
+def extract_png_text(file_path: str) -> tuple[str, str]:
 
    image = Image.open(file_path)
 
@@ -168,9 +168,9 @@ def extract_node(state: State) -> dict:
 
        text, method = extract_docx_text(file_path)
 
-   elif lower.endswith((".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp", ".gif")):
+   elif lower.endswith(".png"):
 
-       text, method = extract_image_text(file_path)
+       text, method = extract_png_text(file_path)
 
    else:
 
@@ -204,7 +204,7 @@ def _extract_fields_and_items(text: str) -> tuple[dict, list[dict]]:
 
    prompt = STRUCTURE_PROMPT_HEADER + text
 
-   content = cache.cached_llm_invoke(llm, prompt)
+   content = cached_llm_invoke(llm, prompt)
 
    data = _parse_llm_json(content)
 
@@ -296,4 +296,3 @@ def parse_fields_node(state: State) -> dict:
    return {"extracted_fields": fields, "line_items": line_items}
 
 
- 

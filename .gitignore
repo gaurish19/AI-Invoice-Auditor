@@ -9,5 +9,4 @@ data/incoming/*
 data/processed/*
 data/reports/*
 !data/incoming/.gitkeep
-!data/processed/.gitkeep
 !data/reports/.gitkeep

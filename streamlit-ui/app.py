@@ -1,51 +1,50 @@
 import streamlit as st
 
 from lib import api_client
+from lib.nav import (
+    PAGE_ABOUT,
+    PAGE_AUDIT,
+    PAGE_CHAT,
+    PAGE_HOME,
+    PAGE_INVOICES,
+    PAGE_KEY,
+    PAGE_RAG_EVAL,
+    PAGE_REVIEW,
+    PAGES,
+)
 from lib.styles import inject_global_css
+from tabs import about, audit_trail, chatbot, home, invoices, rag_eval, review
 
 st.set_page_config(
     page_title="Invoice Auditor",
     page_icon="🧾",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 inject_global_css()
 
-# ── Sidebar navigation ──────────────────────────────────────────────
-_agent_healthy = api_client.check_health()
+PAGE_RENDERERS = {
+    PAGE_HOME: home.render,
+    PAGE_INVOICES: invoices.render,
+    PAGE_REVIEW: review.render,
+    PAGE_AUDIT: audit_trail.render,
+    PAGE_CHAT: chatbot.render,
+    PAGE_RAG_EVAL: rag_eval.render,
+    PAGE_ABOUT: about.render,
+}
 
-with st.sidebar:
-    st.markdown("## 🧾 Invoice Auditor")
-    if _agent_healthy:
-        st.success("Agent online", icon="✅")
-    else:
-        st.error("Agent unreachable", icon="🔴")
+online = api_client.check_health()
+dot = "#01B574" if online else "#EE5D50"
+label = "Agent online" if online else "Agent unreachable"
 
-    st.divider()
+st.markdown('<span class="nav-anchor"></span>', unsafe_allow_html=True)
+page = st.radio("Navigation", PAGES, key=PAGE_KEY, horizontal=True, label_visibility="collapsed")
 
-    page = st.radio(
-        "Navigate",
-        ["📊 Dashboard", "📄 Invoices", "🔍 Review", "🗂️ Audit Trail", "💬 Chat"],
-        label_visibility="collapsed",
-    )
+st.markdown(
+    f'<div class="strip"><span class="crumb">Invoice Auditor / <b>{page.split(" ", 1)[1]}</b></span>'
+    f'<span class="agent-status"><span class="dot" style="background:{dot};"></span>{label}</span></div>',
+    unsafe_allow_html=True,
+)
 
-    st.divider()
-    st.caption("AI Invoice Auditor · v2.0")
-
-# ── Page routing ─────────────────────────────────────────────────────
-if page == "📊 Dashboard":
-    from views import dashboard
-    dashboard.render()
-elif page == "📄 Invoices":
-    from views import invoices
-    invoices.render()
-elif page == "🔍 Review":
-    from views import review
-    review.render()
-elif page == "🗂️ Audit Trail":
-    from views import audit_trail
-    audit_trail.render()
-elif page == "💬 Chat":
-    from views import chatbot
-    chatbot.render()
+PAGE_RENDERERS[page]()

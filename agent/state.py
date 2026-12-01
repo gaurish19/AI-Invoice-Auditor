@@ -18,6 +18,7 @@ class State(TypedDict):
     validation_status: Optional[str]
     recommendation: Optional[str]
     report_summary: Optional[str]
+    revalidated: Optional[bool]
 
 class RAGState(TypedDict):
     question: str

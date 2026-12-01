@@ -19,10 +19,6 @@ COPY . .
 
 RUN useradd --create-home --uid 1000 appuser \
     && chown -R appuser:appuser /app
-# Data directories are bind-mounted from the host (different uid).
-# Ensure appuser can write to them at runtime.
-RUN mkdir -p /app/data/reports /app/data/processed /app/data/incoming \
-    && chmod 777 /app/data/reports /app/data/processed /app/data/incoming
 USER appuser
 
 EXPOSE 8000
